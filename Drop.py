@@ -4,10 +4,10 @@ import random
 
 pygame.init()
 
-width = 800
-height = 600
+width = 1000
+height = 800
 size = (width, height)
-black = (0,0,0)
+black =  (0,0,0)
 screen = pygame.display.set_mode(size)
 pygame.display.set_caption("Chicken Click Game")
 
