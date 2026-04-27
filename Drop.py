@@ -11,9 +11,10 @@ black = (0,0,0)
 screen = pygame.display.set_mode(size)
 pygame.display.set_caption("Chicken Click Game")
 
-chik = pygame.image.load("chicken.png")
-size = chik 
-chicken = size
+image = pygame.image.load("chicken.png")
+sizeI = (178,145)
+
+chicken = pygame.transform.scale(image, sizeI)
 
 iterator = 0
 numofchickens = 5
