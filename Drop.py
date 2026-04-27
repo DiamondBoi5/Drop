@@ -4,7 +4,7 @@ import random
 
 pygame.init()
 
-width = 1000
+width = 800
 height = 800
 size = (width, height)
 black =  (0,0,0)
@@ -20,6 +20,10 @@ chicken = pygame.transform.scale(image, sizeI)
 powerup_image = pygame.image.load("idk1.png")
 powerup_size = (80, 80)
 powerup = pygame.transform.scale(powerup_image, powerup_size)
+
+#Load background image
+bg_image = pygame.image.load("bg.png")
+background = pygame.transform.scale(bg_image, (width, height))
 
 iterator = 0
 numofchickens = 5
@@ -39,7 +43,7 @@ slowdown_factor = 0.3  # Chickens move at 30% speed
 while iterator < numofchickens:
   startX.append(random.randint(0, width - chicken.get_width() + 1))
   startY.append(0 - random.randint(chicken.get_height(), chicken.get_height() * 2))
-  speed.append(1.0)
+  speed.append(3.0)
   iterator += 1
 
 replayscreen = False
@@ -70,42 +74,42 @@ while gameover == False:
   for event in pygame.event.get():
     if event.type == pygame.QUIT:
       gameover = True
-
-  #Clicking on the Chickens
-  if pygame.mouse.get_pressed()[0]:
-    coords = pygame.mouse.get_pos()
-    if replayscreen == False:
-      #Check powerup click
-      if powerup_active and coords[0] >= powerup_x and coords[0] <= powerup_x + powerup.get_width() and coords[1] > powerup_y and coords[1] < powerup_y + powerup.get_height():
-        slowdown_time = pygame.time.get_ticks() + slowdown_duration
-        powerup_active = False
+    
+    #Clicking on the Chickens
+    if event.type == pygame.MOUSEBUTTONDOWN:
+      coords = pygame.mouse.get_pos()
+      if replayscreen == False:
+        #Check powerup click
+        if powerup_active and coords[0] >= powerup_x and coords[0] <= powerup_x + powerup.get_width() and coords[1] > powerup_y and coords[1] < powerup_y + powerup.get_height():
+          slowdown_time = pygame.time.get_ticks() + slowdown_duration
+          powerup_active = False
+        else:
+          iterator = 0
+          while iterator < numofchickens:
+            if coords[0] >= startX[iterator] and coords[0] <= startX[iterator] + chicken.get_width() and coords[1] > startY[iterator] and coords[1] < startY[iterator] + chicken.get_height():
+              startX[iterator] =  random.randint(0, width - chicken.get_width() + 1)
+              startY[iterator] = 0 - random.randint(chicken.get_height(), chicken.get_height() * 2)
+              speed[iterator] = 3.0
+              score += 1
+              break
+            iterator += 1
       else:
-        iterator = 0
-        while iterator < numofchickens:
-          if coords[0] >= startX[iterator] and coords[0] <= startX[iterator] + chicken.get_width() and coords[1] > startY[iterator] and coords[1] < startY[iterator] + chicken.get_height():
+        if coords[0] > yesx and coords[0] < yesx + yestext.get_rect().width and coords[1] > 450 and coords[1] < 450 + yestext.get_rect().height:
+          iterator = 0
+          while iterator < numofchickens:
             startX[iterator] =  random.randint(0, width - chicken.get_width() + 1)
             startY[iterator] = 0 - random.randint(chicken.get_height(), chicken.get_height() * 2)
-            speed[iterator] = 1.0
-            score += 1
-            break
-          iterator += 1
-    else:
-      if coords[0] > yesx and coords[0] < yesx + yestext.get_rect().width and coords[1] > 450 and coords[1] < 450 + yestext.get_rect().height:
-        iterator = 0
-        while iterator < numofchickens:
-          startX[iterator] =  random.randint(0, width - chicken.get_width() + 1)
-          startY[iterator] = 0 - random.randint(chicken.get_height(), chicken.get_height() * 2)
-          speed[iterator] = 1.0
-          iterator +=1
-        score = 0
-        powerup_x = random.randint(0, width - powerup.get_width())
-        powerup_y = 0 - random.randint(powerup.get_height(), powerup.get_height() * 2)
-        powerup_active = True
-        slowdown_time = 0
-        replayscreen = False
+            speed[iterator] = 3.0
+            iterator +=1
+          score = 0
+          powerup_x = random.randint(0, width - powerup.get_width())
+          powerup_y = 0 - random.randint(powerup.get_height(), powerup.get_height() * 2)
+          powerup_active = True
+          slowdown_time = 0
+          replayscreen = False
 
-      if coords[0] > nox and coords[0] < nox + notext.get_rect().width and coords[1] > 450 and coords[1] < 450 + notext.get_rect().height:
-        gameover = True
+        if coords[0] > nox and coords[0] < nox + notext.get_rect().width and coords[1] > 450 and coords[1] < 450 + notext.get_rect().height:
+          gameover = True
 
 
   #Updating
@@ -137,7 +141,7 @@ while gameover == False:
   #Drawing
 
   if replayscreen == False:
-    screen.fill(black)
+    screen.blit(background, (0, 0))
     iterator = 0
     while iterator < numofchickens:
       screen.blit(chicken, (startX[iterator], startY[iterator]))
