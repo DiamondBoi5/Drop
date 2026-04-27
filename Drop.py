@@ -18,7 +18,7 @@ chicken = pygame.transform.scale(image, sizeI)
 
 #Load powerup image
 powerup_image = pygame.image.load("idk1.png")
-powerup_size = (80, 80)
+powerup_size = (120, 100)
 powerup = pygame.transform.scale(powerup_image, powerup_size)
 
 #Load background image
@@ -34,16 +34,19 @@ speed = []
 #Powerup variables
 powerup_x = random.randint(0, width - powerup.get_width())
 powerup_y = 0 - random.randint(powerup.get_height(), powerup.get_height() * 2)
-powerup_speed = 1.0
+powerup_speed = 4.0
 powerup_active = True
 slowdown_time = 0
 slowdown_duration = 5000  # 5 seconds in milliseconds
 slowdown_factor = 0.3  # Chickens move at 30% speed
+last_powerup_score = 0  # Track score when powerup was last activated
+chicken_base_speed = 3.0  # Base speed for chickens
+last_speed_increase_score = 0  # Track score when speed was last increased
 
 while iterator < numofchickens:
   startX.append(random.randint(0, width - chicken.get_width() + 1))
   startY.append(0 - random.randint(chicken.get_height(), chicken.get_height() * 2))
-  speed.append(3.0)
+  speed.append(chicken_base_speed)
   iterator += 1
 
 replayscreen = False
@@ -89,8 +92,18 @@ while gameover == False:
             if coords[0] >= startX[iterator] and coords[0] <= startX[iterator] + chicken.get_width() and coords[1] > startY[iterator] and coords[1] < startY[iterator] + chicken.get_height():
               startX[iterator] =  random.randint(0, width - chicken.get_width() + 1)
               startY[iterator] = 0 - random.randint(chicken.get_height(), chicken.get_height() * 2)
-              speed[iterator] = 3.0
+              speed[iterator] = chicken_base_speed
               score += 1
+              #Increase chicken speed every 10 clicks
+              if score - last_speed_increase_score >= 10:
+                chicken_base_speed += 0.5
+                last_speed_increase_score = score
+              #Spawn new powerup every 20 chickens clicked
+              if score - last_powerup_score >= 20:
+                powerup_x = random.randint(0, width - powerup.get_width())
+                powerup_y = 0 - random.randint(powerup.get_height(), powerup.get_height() * 2)
+                powerup_active = True
+                last_powerup_score = score
               break
             iterator += 1
       else:
@@ -99,13 +112,16 @@ while gameover == False:
           while iterator < numofchickens:
             startX[iterator] =  random.randint(0, width - chicken.get_width() + 1)
             startY[iterator] = 0 - random.randint(chicken.get_height(), chicken.get_height() * 2)
-            speed[iterator] = 3.0
+            speed[iterator] = chicken_base_speed
             iterator +=1
           score = 0
           powerup_x = random.randint(0, width - powerup.get_width())
           powerup_y = 0 - random.randint(powerup.get_height(), powerup.get_height() * 2)
           powerup_active = True
           slowdown_time = 0
+          last_powerup_score = 0
+          chicken_base_speed = 3.0
+          last_speed_increase_score = 0
           replayscreen = False
 
         if coords[0] > nox and coords[0] < nox + notext.get_rect().width and coords[1] > 450 and coords[1] < 450 + notext.get_rect().height:
@@ -157,8 +173,8 @@ while gameover == False:
     #Display slowdown status
     current_time = pygame.time.get_ticks()
     if current_time < slowdown_time:
-      time_remaining = (slowdown_time - current_time) / 1000.0
-      slowtext = scoreont.render(f"Slowed: {time_remaining:.1f}s", True, (0, 100, 200))
+      time_remaining = (slowdown_time - current_time + 999) // 1000
+      slowtext = scoreont.render(f"Slowed: {time_remaining}s", True, (0, 100, 200))
       screen.blit(slowtext, (10, 60))
     
     iterator = 0
@@ -168,6 +184,10 @@ while gameover == False:
     screen.blit(playagaintext, (pax, 150))
     screen.blit(yestext, (yesx, 450))
     screen.blit(notext, (nox, 450))
+
+    scoretext = scoreont.render("Score: " + str(score), True, (255, 255, 255))
+    scorex = width/2 - scoretext.get_rect().width/2
+    screen.blit(scoretext, (scorex, 520))
 
   pygame.display.flip()
 
